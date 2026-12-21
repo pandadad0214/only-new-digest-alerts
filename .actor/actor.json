@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "only-new-digest-alerts",
-  "title": "Only-New Digest & Webhook Alerts — Delta Tracker for Datasets & URLs",
+  "title": "Only-New Digest & Webhook Alerts — Delta Tracker for Datasets",
   "description": "Track seen items across scheduled runs, emit only genuinely new rows to your dataset, generate a clean Markdown digest (DIGEST.md), and alert Slack, Discord, or any JSON webhook when new items appear.",
   "version": "1.0",
   "buildTag": "latest",

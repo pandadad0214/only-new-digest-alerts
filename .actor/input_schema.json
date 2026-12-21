@@ -1,0 +1,112 @@
+{
+  "title": "Only-New Digest & Webhook Alerts input",
+  "description": "Check Apify Datasets, public JSON/JSONL/CSV URLs, or inline JSON items against persistent seen-key state. Emits only genuinely new items, generates DIGEST.md, and optionally notifies Slack, Discord, or a JSON webhook.",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "datasetIds": {
+      "title": "Apify Dataset IDs",
+      "type": "array",
+      "description": "One or more Apify Dataset IDs to check for new rows.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "dataUrls": {
+      "title": "Public Data URLs (JSON / JSONL / CSV)",
+      "type": "array",
+      "description": "Public HTTP/HTTPS URLs returning JSON, JSONL/NDJSON, or CSV rows.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "inlineItems": {
+      "title": "Inline JSON Items",
+      "type": "array",
+      "description": "Optional array of JSON objects to check directly (ideal for AI agents, MCP calls, and testing).",
+      "editor": "json",
+      "default": []
+    },
+    "stateStoreName": {
+      "title": "State Key-Value Store Name",
+      "type": "string",
+      "description": "Named Apify Key-Value Store used to persist seen item keys across scheduled runs.",
+      "editor": "textfield",
+      "default": "only-new-digest-state",
+      "prefill": "only-new-digest-state"
+    },
+    "stateKey": {
+      "title": "State Key (Feed ID)",
+      "type": "string",
+      "description": "Key inside the state store. Use different keys to track multiple independent feeds in the same store.",
+      "editor": "textfield",
+      "default": "default",
+      "prefill": "default"
+    },
+    "idFields": {
+      "title": "Unique ID Fields (dot-paths)",
+      "type": "array",
+      "description": "Field dot-paths used to uniquely identify each item (e.g. [\"url\"], [\"id\"], [\"company.domain\"]). Leave empty to hash the full canonical row with SHA-256.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "digestTitle": {
+      "title": "Digest Title",
+      "type": "string",
+      "description": "Heading used for DIGEST.md and webhook notifications.",
+      "editor": "textfield",
+      "default": "New Items Digest",
+      "prefill": "New Items Digest"
+    },
+    "summaryFields": {
+      "title": "Summary Fields (optional)",
+      "type": "array",
+      "description": "Fields (supports dot-paths) to highlight per item in DIGEST.md and webhooks. Auto-selects title/name/company/url/email if omitted.",
+      "editor": "stringList",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "maxDigestItems": {
+      "title": "Max Digest Items",
+      "type": "integer",
+      "description": "Maximum number of new items listed in DIGEST.md and the webhook message (all new items are still pushed to the dataset).",
+      "default": 50,
+      "minimum": 1,
+      "maximum": 1000
+    },
+    "webhookUrl": {
+      "title": "Webhook URL (Slack / Discord / JSON)",
+      "type": "string",
+      "description": "Optional Slack, Discord, or generic JSON webhook URL. Auto-detects Slack and Discord payload formats. Skipped when 0 new items are found unless notifyWhenEmpty is enabled.",
+      "editor": "textfield",
+      "default": ""
+    },
+    "notifyWhenEmpty": {
+      "title": "Notify When Empty",
+      "type": "boolean",
+      "description": "Send the webhook even when 0 new items are found.",
+      "default": false
+    },
+    "dryRun": {
+      "title": "Dry Run (Do Not Update State)",
+      "type": "boolean",
+      "description": "Check what is new and generate outputs without saving new keys to the persistent state store.",
+      "default": false
+    },
+    "resetState": {
+      "title": "Reset State Before Running",
+      "type": "boolean",
+      "description": "Clear previously stored seen keys for this stateKey before processing this run.",
+      "default": false
+    }
+  }
+}

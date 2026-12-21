@@ -1,0 +1,22 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Only-New Digest & Webhook Alerts output",
+  "properties": {
+    "dataset": {
+      "type": "string",
+      "title": "Only-new items dataset",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    },
+    "digest": {
+      "type": "string",
+      "title": "Markdown digest (DIGEST.md)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/DIGEST.md"
+    },
+    "summary": {
+      "type": "string",
+      "title": "Run summary (JSON)",
+      "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY",
+      "description": "Counts (totalChecked, newItemsCount, previouslySeenCount, totalSeenKeysStored), webhook delivery status, and takeaway."
+    }
+  }
+}

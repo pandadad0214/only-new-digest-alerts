@@ -1,0 +1,17 @@
+{
+  "actorKeyValueStoreSchemaVersion": 1,
+  "title": "Only-New Digest & Webhook Alerts files",
+  "description": "Markdown digest of newly discovered items and structured JSON run summary.",
+  "collections": {
+    "digest": {
+      "title": "New items digest (Markdown)",
+      "key": "DIGEST.md",
+      "description": "Human- and agent-readable Markdown summary of genuinely new items."
+    },
+    "summary": {
+      "title": "Run summary (JSON)",
+      "key": "SUMMARY",
+      "description": "totalChecked, newItemsCount, previouslySeenCount, totalSeenKeysStored, webhookSent, webhookStatus, dryRun, and takeaway."
+    }
+  }
+}

@@ -1,0 +1,10 @@
+.git
+.venv
+__pycache__
+*.pyc
+.pytest_cache
+dist
+build
+*.egg-info
+apify_storage
+storage

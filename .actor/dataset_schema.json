@@ -1,0 +1,9 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {}
+  },
+  "views": {}
+}

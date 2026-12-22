@@ -2,6 +2,8 @@
 
 **Track seen items across scheduled runs, emit only genuinely new rows to your dataset, generate a clean Markdown digest (`DIGEST.md`), and alert Slack, Discord, or any JSON webhook — with zero charges on unchanged runs.**
 
+> **What it is not:** not a web scraper — it tracks seen items across existing Apify Datasets or feeds so scheduled runs emit only genuinely new rows. **Quickstart:** run via the [Apify Store page](https://apify.com/pandadad0214/only-new-digest-alerts) or CLI below. **Pricing:** free MIT source; Apify Actor is $0.0002/new item emitted (+ $0.00005 start).
+
 - **Run on Apify Store:** [apify.com/pandadad0214/only-new-digest-alerts](https://apify.com/pandadad0214/only-new-digest-alerts) — **$0.0002 per new item emitted** ($0.20 / 1,000 new items, plus $0.00005 Actor start; free first 5s; **$0 on duplicate/unchanged runs**)
 - **Download ready-to-use CLI package:** [GitHub Release v1.0.0](https://github.com/pandadad0214/only-new-digest-alerts/releases/tag/v1.0.0)
 

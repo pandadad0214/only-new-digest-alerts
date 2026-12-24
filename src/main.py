@@ -5,6 +5,53 @@ from datetime import datetime, timezone
 from typing import Any
 
 import httpx
+
+import asyncio as _retry_asyncio
+import email.utils as _retry_email_utils
+import random as _retry_random
+from datetime import datetime as _retry_dt, timezone as _retry_tz
+
+_RETRY_STATUSES = {429, 500, 502, 503, 504}
+
+
+def _retry_delay(resp: httpx.Response | None, attempt: int) -> float:
+    if resp is not None:
+        ra = resp.headers.get("Retry-After")
+        if ra:
+            ra = ra.strip()
+            if ra.isdigit():
+                return min(float(ra), 30.0)
+            try:
+                dt = _retry_email_utils.parsedate_to_datetime(ra)
+                if dt.tzinfo is None:
+                    dt = dt.replace(tzinfo=_retry_tz.utc)
+                return max(0.5, min((dt - _retry_dt.now(_retry_tz.utc)).total_seconds(), 30.0))
+            except Exception:
+                pass
+    return min(30.0, (1.5 * (2 ** attempt)) * _retry_random.uniform(0.8, 1.3))
+
+
+class _RetryingTransport(httpx.AsyncBaseTransport):
+    def __init__(self, retries: int = 3):
+        self._inner = httpx.AsyncHTTPTransport()
+        self._retries = retries
+
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        last_exc = None
+        for attempt in range(self._retries + 1):
+            try:
+                resp = await self._inner.handle_async_request(request)
+                if resp.status_code not in _RETRY_STATUSES or attempt >= self._retries:
+                    return resp
+                delay = _retry_delay(resp, attempt)
+                await resp.aclose()
+                await _retry_asyncio.sleep(delay)
+            except httpx.TransportError as exc:
+                last_exc = exc
+                if attempt >= self._retries:
+                    raise
+                await _retry_asyncio.sleep(_retry_delay(None, attempt))
+        raise last_exc
 from apify import Actor
 
 from .engine import (
@@ -81,7 +128,8 @@ async def main() -> None:
         data_urls = [str(x).strip() for x in (inp.get("dataUrls") or []) if x and str(x).strip()]
         inline_items = inp.get("inlineItems") or []
         if not isinstance(inline_items, list):
-            raise ValueError("inlineItems must be an array of JSON objects.")
+            await Actor.fail(status_message="Invalid input: inlineItems must be an array of JSON objects. Nothing was charged.")
+            return
 
         demo_mode = False
         if not dataset_ids and not data_urls and not inline_items:
@@ -103,7 +151,11 @@ async def main() -> None:
 
         digest_title = str(inp.get("digestTitle") or "New Items Digest")
         summary_fields = [str(x).strip() for x in (inp.get("summaryFields") or []) if x and str(x).strip()]
-        max_digest_items = max(1, min(1000, int(inp.get("maxDigestItems") or 50)))
+        try:
+            max_digest_items = max(1, min(1000, int(inp.get("maxDigestItems") or 50)))
+        except (ValueError, TypeError) as exc:
+            await Actor.fail(status_message=f"Invalid maxDigestItems: {exc}. Nothing was charged.")
+            return
         webhook_url = str(inp.get("webhookUrl") or "").strip()
         notify_when_empty = bool(inp.get("notifyWhenEmpty", False))
         dry_run = bool(inp.get("dryRun", demo_mode))
@@ -125,7 +177,7 @@ async def main() -> None:
 
         # 2. Public URLs
         if data_urls:
-            async with httpx.AsyncClient(
+            async with httpx.AsyncClient(transport=_RetryingTransport(), 
                 timeout=30.0,
                 headers={"User-Agent": "PandaFederation-OnlyNewDigest/1.0 (+https://pandafederation.com)"},
             ) as http:
@@ -239,7 +291,7 @@ async def main() -> None:
                 dry_run=dry_run,
                 generated_at=now_iso,
             )
-            async with httpx.AsyncClient(
+            async with httpx.AsyncClient(transport=_RetryingTransport(), 
                 timeout=20.0,
                 headers={"User-Agent": "PandaFederation-OnlyNewDigest/1.0 (+https://pandafederation.com)"},
             ) as http:

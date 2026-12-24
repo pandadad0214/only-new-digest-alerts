@@ -162,7 +162,15 @@ async def main() -> None:
         pushed = 0
         batch_size = 500
         for i in range(0, len(delta.new_items), batch_size):
-            batch = delta.new_items[i : i + batch_size]
+            raw_batch = delta.new_items[i : i + batch_size]
+            batch = [
+                {
+                    **row,
+                    "agentSummary": row.get("agentSummary")
+                    or ("NEW: " + "; ".join(f"{k}={str(v)[:60]}" for k, v in list(row.items())[:4] if v not in (None, ""))),
+                }
+                for row in raw_batch
+            ]
             charge_res = await Actor.push_data(batch, charged_event_name=EVENT_NAME)
             if charge_res is not None and getattr(charge_res, "event_charge_limit_reached", False):
                 charged = getattr(charge_res, "charged_count", len(batch))

@@ -34,7 +34,7 @@ Open [Only-New Digest & Webhook Alerts on Apify](https://apify.com/pandadad0214/
 
 Track multiple independent feeds in the same named store by changing `stateKey` (for example, `"phoenix-leads"`, `"gov-tenders"`, `"competitor-prices"`).
 
-### 2. Use from AI Agents & MCP (Claude, Cursor, Copilot)
+### 2. For AI agents & MCP (Claude, Cursor, Copilot)
 
 Add the Apify MCP server (`https://mcp.apify.com`) with `pandadad0214/only-new-digest-alerts`, or pass `inlineItems` directly in a single tool call:
 
@@ -83,6 +83,30 @@ only-new-digest leads.csv --state .seen.json --id-fields email --digest-out DIGE
 | **Run summary** | Key-Value Store `SUMMARY` | `totalChecked`, `newItemsCount`, `previouslySeenCount`, `totalSeenKeysStored`, `webhookSent`, `webhookStatus`, `dryRun`, and agent-friendly `takeaway` |
 
 ---
+
+## Task examples
+
+Set a maximum charge for each run before starting a larger job.
+
+### Create a weekly digest of only new items
+
+```json
+{
+  "inlineItems": [
+    {
+      "id": "grant-101",
+      "title": "Example grant",
+      "url": "https://example.com/grant-101"
+    }
+  ],
+  "stateKey": "weekly-grants",
+  "idFields": [
+    "id"
+  ],
+  "maxDigestItems": 20,
+  "dryRun": true
+}
+```
 
 ## Pricing (Pay-Per-Event on Apify)
 

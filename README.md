@@ -1,5 +1,7 @@
 # Only-New Digest & Webhook Alerts
 
+**Free demo:** blank input runs a free demo of up to 5 rows. Demo rows carry `demo: true` and have no per-result charge; the small Apify Actor-start fee can still apply. Enter your own input to run for real.
+
 **Track seen items across scheduled runs, emit only genuinely new rows to your dataset, generate a clean Markdown digest (`DIGEST.md`), and alert Slack, Discord, or any JSON webhook — with zero charges on unchanged runs.**
 
 > **What it is not:** not a web scraper — it tracks seen items across existing Apify Datasets or feeds so scheduled runs emit only genuinely new rows. **Quickstart:** run via the [Apify Store page](https://apify.com/pandadad0214/only-new-digest-alerts) or CLI below. **Pricing:** free MIT source; Apify Actor is $0.0002/new item emitted (+ $0.00005 start).

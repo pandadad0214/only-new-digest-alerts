@@ -139,6 +139,7 @@ async def main() -> None:
                 "No datasetIds, dataUrls, or inlineItems provided — running built-in 3-item demo "
                 "(dryRun enabled so default state is not modified)."
             )
+            Actor.log.warning("Free demo: up to 5 sample rows, no per-result charge (the small Apify Actor-start fee can still apply). To run for real, enter your own input and start again.")
 
         raw_store_name = str(inp.get("stateStoreName") or "only-new-digest-state")
         raw_state_key = str(inp.get("stateKey") or "default")
@@ -158,7 +159,7 @@ async def main() -> None:
             return
         webhook_url = str(inp.get("webhookUrl") or "").strip()
         notify_when_empty = bool(inp.get("notifyWhenEmpty", False))
-        dry_run = bool(inp.get("dryRun", demo_mode))
+        dry_run = bool(inp.get("dryRun", demo_mode)) or demo_mode  # a free demo never changes saved state
         reset_state = bool(inp.get("resetState", False))
 
         all_rows: list[dict[str, Any]] = []
@@ -207,11 +208,15 @@ async def main() -> None:
             all_rows,
             persisted_keys,
             id_fields=id_fields,
-            reset_state=reset_state,
+            reset_state=reset_state or demo_mode,  # the free demo always shows its sample items
         )
 
         # 5. Push ONLY genuinely new items to default dataset, charging per new item
         pushed = 0
+        if demo_mode:
+            delta.new_items = delta.new_items[:5]  # blank-input demo is capped at 5 rows
+            for row in delta.new_items:
+                row['demo'] = True
         batch_size = 500
         for i in range(0, len(delta.new_items), batch_size):
             raw_batch = delta.new_items[i : i + batch_size]
@@ -223,7 +228,11 @@ async def main() -> None:
                 }
                 for row in raw_batch
             ]
-            charge_res = await Actor.push_data(batch, charged_event_name=EVENT_NAME)
+            if demo_mode:
+                await Actor.push_data(batch)  # free demo: no per-item charge
+                charge_res = None
+            else:
+                charge_res = await Actor.push_data(batch, charged_event_name=EVENT_NAME)
             if charge_res is not None and getattr(charge_res, "event_charge_limit_reached", False):
                 charged = getattr(charge_res, "charged_count", len(batch))
                 pushed += charged
